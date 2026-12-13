@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+
+body {
+  @apply bg-slate-50 font-sans text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-200;
+  min-height: 100vh;
+}
+
+::selection { background: rgba(99, 102, 241, 0.3); }
+
+/* Smooth theme switch (class is added briefly by ThemeContext) */
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.25s ease, box-shadow 0.35s ease !important;
+}
+
+/* Slim scrollbars */
+* { scrollbar-width: thin; scrollbar-color: rgba(99, 102, 241, 0.4) transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.4); border-radius: 999px; }
+
+@layer components {
+  /* Buttons */
+  .btn {
+    @apply relative inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+           transition duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400
+           focus-visible:ring-offset-2 focus-visible:ring-offset-transparent active:scale-[0.97]
+           disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply btn bg-gradient-to-r from-brand-600 via-brand-500 to-accent-500 text-white shadow-lg shadow-brand-600/30
+           hover:-translate-y-0.5 hover:shadow-glow;
+    background-size: 200% 200%;
+  }
+  .btn-primary:hover { animation: gradientShift 3s ease infinite; }
+  .btn-secondary {
+    @apply btn border border-slate-200 bg-white/80 text-slate-700 shadow-sm backdrop-blur hover:-translate-y-0.5 hover:bg-white
+           dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200 dark:hover:bg-slate-800;
+  }
+  .btn-ghost {
+    @apply btn px-3 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white/90 shadow-sm backdrop-blur
+           dark:border-slate-700/60 dark:bg-slate-900/60 dark:shadow-none;
+  }
+  .glass {
+    @apply border border-white/40 bg-white/60 shadow-glass backdrop-blur-xl
+           dark:border-white/10 dark:bg-slate-900/50;
+  }
+  .glass-strong {
+    @apply border border-white/50 bg-white/80 shadow-glass backdrop-blur-2xl
+           dark:border-white/10 dark:bg-slate-900/80;
+  }
+
+  /* Form fields */
+  .input {
+    @apply w-full rounded-xl border border-slate-200 bg-white/90 px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400
+           transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-300/60
+           dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-brand-500/40;
+  }
+
+  /* Typography helpers */
+  .text-gradient {
+    @apply bg-gradient-to-r from-brand-500 via-fuchsia-500 to-accent-500 bg-clip-text text-transparent;
+    background-size: 200% 200%;
+    animation: gradientShift 8s ease infinite;
+  }
+  .section-title { @apply text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl dark:text-white; }
+  .section-sub { @apply mx-auto mt-3 max-w-2xl text-slate-600 dark:text-slate-400; }
+
+  /* Backgrounds */
+  .bg-mesh {
+    background-image:
+      radial-gradient(at 15% 10%, rgba(99, 102, 241, 0.22) 0, transparent 45%),
+      radial-gradient(at 85% 5%, rgba(6, 182, 212, 0.18) 0, transparent 40%),
+      radial-gradient(at 70% 80%, rgba(217, 70, 239, 0.14) 0, transparent 45%);
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgba(99, 102, 241, 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(99, 102, 241, 0.07) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+
+  /* 3D helpers */
+  .perspective { perspective: 1000px; }
+  .preserve-3d { transform-style: preserve-3d; }
+  .tilt { transition: transform 0.15s ease-out, box-shadow 0.3s ease; will-change: transform; }
+  .tilt:hover { box-shadow: 0 25px 50px -12px rgba(79, 70, 229, 0.35); }
+
+  .tooltip-host { @apply relative; }
+  .tooltip-host > .tooltip {
+    @apply pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-slate-900
+           px-2 py-1 text-xs text-white opacity-0 shadow-lg transition dark:bg-slate-700;
+  }
+  .tooltip-host:hover > .tooltip,
+  .tooltip-host:focus-within > .tooltip { @apply opacity-100; }
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
