@@ -39,7 +39,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/health", "/api/health/**", "/actuator/health").permitAll()
-                        .anyRequest().authenticated())
+                        .requestMatchers("/api/analysis/**").permitAll()
+                        .anyRequest().authenticated()
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) -> {
                             res.setStatus(401);
