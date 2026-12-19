@@ -9,6 +9,7 @@ import ResetPasswordPage from "./pages/ResetPasswordPage";
 import VerifyEmailPage from "./pages/VerifyEmailPage";
 import ProfilePage from "./pages/ProfilePage";
 import { getHealth } from "./services/api";
+import SharedBrief from "./pages/SharedBrief";
 
 export default function AppRoutes() {
   // Start waking the backend (Render free plan sleeps) while the visitor is still reading the page.
@@ -31,6 +32,7 @@ export default function AppRoutes() {
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
 
+      <Route path="/shared/:token" element={<SharedBrief />} />
       <Route path="/*" element={<App />} />
     </Routes>
   );

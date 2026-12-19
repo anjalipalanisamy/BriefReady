@@ -92,4 +92,33 @@ export const deleteBrief = (id) => api.delete(`/briefs/${id}`).then((r) => r.dat
 // ---- Health / wake-up ----
 export const getHealth = () => api.get('/health', { timeout: 90000 }).then((r) => r.data);
 
+// ---- Estimate, risks, versions and client sharing ----
+const unwrap = (promise) => promise.then((r) => r.data);
+const missingToNull = (err) => {
+  if (err?.response?.status === 404) return null;
+  throw err;
+};
+
+export const getEstimate = (briefId) => unwrap(api.get(`/briefs/${briefId}/estimate`)).catch(missingToNull);
+export const generateEstimate = (briefId, options = {}) => unwrap(api.post(`/briefs/${briefId}/estimate/generate`, options, WAKE));
+export const saveEstimate = (briefId, estimate) => unwrap(api.put(`/briefs/${briefId}/estimate`, estimate));
+
+export const getRisks = (briefId) => unwrap(api.get(`/briefs/${briefId}/risks`)).catch(missingToNull);
+export const analyzeRisks = (briefId) => unwrap(api.post(`/briefs/${briefId}/risks`, null, WAKE));
+
+export const listVersions = (briefId) => unwrap(api.get(`/briefs/${briefId}/versions`));
+export const getVersion = (briefId, versionId) => unwrap(api.get(`/briefs/${briefId}/versions/${versionId}`));
+export const createVersion = (briefId, body) => unwrap(api.post(`/briefs/${briefId}/versions`, body));
+export const compareVersion = (briefId, versionId) => unwrap(api.post(`/briefs/${briefId}/versions/${versionId}/compare`, null, WAKE));
+
+export const listShares = (briefId) => unwrap(api.get(`/briefs/${briefId}/shares`));
+export const createShare = (briefId, expiresInDays) => unwrap(api.post(`/briefs/${briefId}/shares`, expiresInDays ? { expiresInDays } : {}));
+export const revokeShare = (briefId, shareId) => unwrap(api.delete(`/briefs/${briefId}/shares/${shareId}`));
+export const resolveFeedback = (briefId, shareId, feedbackId, resolved) =>
+  unwrap(api.put(`/briefs/${briefId}/shares/${shareId}/feedback/${feedbackId}/resolve`, null, { params: { resolved } }));
+
+// Public client page (no login needed)
+export const getSharedBrief = (token) => unwrap(api.get(`/public/shares/${encodeURIComponent(token)}`, WAKE));
+export const sendShareFeedback = (token, body) => unwrap(api.post(`/public/shares/${encodeURIComponent(token)}/feedback`, body));
+
 export default api;

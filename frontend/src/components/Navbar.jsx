@@ -78,13 +78,19 @@ export default function Navbar() {
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
         <Logo />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main">
           {links.map((l) => (
             <Link key={l.label} to={l.to}
               className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-300">
               {l.label}
             </Link>
           ))}
+          {user && (
+            <Link to="/briefs"
+              className="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-600 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-300">
+              My Briefs
+            </Link>
+          )}
         </nav>
 
         <div className="flex items-center gap-1 sm:gap-2">
@@ -171,6 +177,12 @@ export default function Navbar() {
               {l.label}
             </Link>
           ))}
+            {user && (
+            <Link to="/briefs"
+              className="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-brand-50 dark:text-slate-200 dark:hover:bg-slate-800">
+              My Briefs
+            </Link>
+          )}
           <Link to="/analyse" className="btn-primary mt-2 w-full">Get Started</Link>
           {!user && ready && (
             <div className="mt-2 grid grid-cols-2 gap-2">

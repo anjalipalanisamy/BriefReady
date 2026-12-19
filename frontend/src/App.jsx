@@ -4,6 +4,8 @@ import Landing from './pages/Landing.jsx';
 import Analyse from './pages/Analyse.jsx';
 import Results from './pages/Results.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import MyBriefs from './pages/MyBriefs.jsx';
+import BriefWorkspace from './pages/BriefWorkspace.jsx';
 
 export default function App() {
   return (
@@ -11,6 +13,8 @@ export default function App() {
       <Route element={<MainLayout />}>
         <Route path="/" element={<Landing />} />
         <Route element={<ProtectedRoute />}>
+          <Route path="/briefs" element={<MyBriefs />} />
+          <Route path="/briefs/:id" element={<BriefWorkspace />} />
           <Route path="/analyse" element={<Analyse />} />
           <Route path="/results" element={<Results />} />
         </Route>
