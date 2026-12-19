@@ -97,16 +97,29 @@ JSON SHAPE
         }
     }
 
+    private static final int MAX_ATTEMPTS = 3;
+
+    /** Tries up to 3 times for temporary problems (Google busy, slow, or unreachable). */
     private String callWithRetry(Map<String, Object> body) {
-        try {
-            return call(body);
-        } catch (AiServiceException e) {
-            if (e.getStatus() == HttpStatus.BAD_GATEWAY || e.getStatus() == HttpStatus.SERVICE_UNAVAILABLE) {
-                try { Thread.sleep(1500); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+        AiServiceException last = null;
+        for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+            try {
                 return call(body);
+            } catch (AiServiceException e) {
+                boolean temporary = e.getStatus() == HttpStatus.BAD_GATEWAY
+                        || e.getStatus() == HttpStatus.GATEWAY_TIMEOUT;
+                if (!temporary || attempt == MAX_ATTEMPTS) throw e;
+                last = e;
+                log.warn("Gemini attempt {} of {} failed: {}. Retrying.", attempt, MAX_ATTEMPTS, e.getMessage());
+                try {
+                    Thread.sleep(2000L * attempt); // wait 2s, then 4s
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    throw e;
+                }
             }
-            throw e;
         }
+        throw last;
     }
 
     private String call(Map<String, Object> body) {
@@ -123,18 +136,25 @@ JSON SHAPE
             return raw;
         } catch (RestClientResponseException e) {
             int code = e.getStatusCode().value();
-            log.warn("Gemini HTTP {}: {}", code, e.getResponseBodyAsString());
+            String detail = e.getResponseBodyAsString();
+            log.warn("Gemini HTTP {} (model {}): {}", code, model,
+                    detail.length() > 300 ? detail.substring(0, 300) : detail);
             if (code == 429) throw new AiServiceException(HttpStatus.TOO_MANY_REQUESTS,
                     "The AI service rate limit was reached. Please wait a minute and try again.");
             if (code == 400 || code == 401 || code == 403) throw new AiServiceException(HttpStatus.SERVICE_UNAVAILABLE,
                     "The AI service rejected the request. Check the Gemini API key and model name in backend/.env.");
             if (code == 404) throw new AiServiceException(HttpStatus.SERVICE_UNAVAILABLE,
                     "The configured Gemini model was not found. Set GEMINI_MODEL in backend/.env to an available model.");
-            throw new AiServiceException(HttpStatus.BAD_GATEWAY, "The AI service is temporarily unavailable. Please try again.");
+            throw new AiServiceException(HttpStatus.BAD_GATEWAY,
+                    "The AI service is temporarily unavailable. Please try again.");
         } catch (ResourceAccessException e) {
             log.warn("Gemini connection problem: {}", e.getClass().getSimpleName());
             throw new AiServiceException(HttpStatus.GATEWAY_TIMEOUT,
                     "The AI service did not respond in time. Please try again.");
+        } catch (RestClientException e) {
+            log.warn("Gemini client error: {}", e.getClass().getSimpleName());
+            throw new AiServiceException(HttpStatus.BAD_GATEWAY,
+                    "The AI service could not be reached. Please try again.");
         }
     }
 

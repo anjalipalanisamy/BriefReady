@@ -1,4 +1,3 @@
-
 # Stage 1: Build the Spring Boot application
 FROM maven:3.9.9-eclipse-temurin-17 AS build
 
@@ -18,4 +17,5 @@ COPY --from=build /app/target/*.jar app.jar
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "java -Dserver.port=${PORT:-8080} -jar app.jar"]
+# Memory limits keep Java inside Render's small free server (512 MB).
+CMD ["sh", "-c", "exec java -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -Dserver.port=${PORT:-8080} -jar app.jar"]

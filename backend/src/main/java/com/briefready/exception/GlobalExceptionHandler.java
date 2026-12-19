@@ -1,5 +1,7 @@
 package com.briefready.exception;
 
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import com.briefready.dto.ErrorResponse;
 import java.util.List;
@@ -54,6 +56,18 @@ public class GlobalExceptionHandler {
         log.error("Database error", ex);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ErrorResponse.of(503, "The database is unavailable, so the brief could not be saved or loaded.", List.of()));
+    }
+
+        @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> noResource(NoResourceFoundException ex) {
+        return ResponseEntity.status(404)
+                .body(ErrorResponse.of(404, "That address was not found on the server.", List.of()));
+    }
+
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public ResponseEntity<ErrorResponse> wrongMethod(HttpRequestMethodNotSupportedException ex) {
+        return ResponseEntity.status(405)
+                .body(ErrorResponse.of(405, "This request type is not allowed here.", List.of()));
     }
 
     @ExceptionHandler(Exception.class)

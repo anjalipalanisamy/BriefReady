@@ -4,6 +4,8 @@ import { Menu, X, Sun, Moon, HelpCircle, Settings, Monitor } from 'lucide-react'
 import Logo from './Logo.jsx';
 import NotificationBell from './NotificationBell.jsx';
 import { useTheme } from '../context/ThemeContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
+import UserMenu from './UserMenu.jsx';
 
 const links = [
   { to: '/#home', label: 'Home' },
@@ -52,6 +54,7 @@ const panel =
 
 export default function Navbar() {
   const { theme, setTheme, resolvedTheme, toggleTheme } = useTheme();
+  const { user, ready } = useAuth();
   const [menu, setMenu] = useState(null); // 'help' | 'settings' | null
   const [mobileOpen, setMobileOpen] = useState(false);
   const wrapRef = useRef(null);
@@ -139,6 +142,20 @@ export default function Navbar() {
           </div>
 
           <Link to="/analyse" className="btn-primary ml-1 hidden sm:inline-flex">Get Started</Link>
+          {user ? (
+            <UserMenu />
+          ) : ready ? (
+            <>
+              <Link to="/login"
+                className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-brand-50 hover:text-brand-600 sm:inline-flex dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-brand-300">
+                Log in
+              </Link>
+              <Link to="/signup"
+                className="hidden rounded-lg border border-brand-500 px-3 py-2 text-sm font-semibold text-brand-600 transition hover:bg-brand-50 sm:inline-flex dark:text-brand-300 dark:hover:bg-slate-800">
+                Sign up
+              </Link>
+            </>
+          ) : null}
           <button type="button" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-700 transition active:scale-90 lg:hidden dark:text-slate-200"
             aria-label="Toggle menu" aria-expanded={mobileOpen} onClick={() => setMobileOpen((o) => !o)}>
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -155,6 +172,12 @@ export default function Navbar() {
             </Link>
           ))}
           <Link to="/analyse" className="btn-primary mt-2 w-full">Get Started</Link>
+          {!user && ready && (
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <Link to="/login" className="rounded-xl border border-slate-300 px-3 py-2.5 text-center text-sm font-semibold text-slate-700 dark:border-slate-600 dark:text-slate-200">Log in</Link>
+              <Link to="/signup" className="rounded-xl border border-brand-500 px-3 py-2.5 text-center text-sm font-semibold text-brand-600 dark:text-brand-300">Sign up</Link>
+            </div>
+          )}
         </nav>
       )}
     </header>
